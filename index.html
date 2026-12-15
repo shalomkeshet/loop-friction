@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loop friction</title>
+<meta name="description" content="An interactive physics explainer about a block sliding around a vertical loop with friction. Drag the loop wider, make it egg-shaped or leaning, and change the friction and entry speed, then compare track length and energy lost with a circle. Orange toy track on a blue stage, with live charts and the Steiner point formula.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131a);--ink:light-dark(#14161c,#f1f2f6);--soft:light-dark(#555b68,#a9afbf);--line:light-dark(#d9dce3,#343947);--stage:light-dark(#1d46c4,#16338f);--deep:light-dark(#15369b,#0f2569);--track:#ff7426;--mark:light-dark(#d9480f,#ff8a45);--ref:light-dark(#6d7380,#9aa1b1);--link:light-dark(#1d46c4,#9db4ff);--tint:light-dark(#fff0e6,#1c202c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:700;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);margin:0 0 10px}h2{font-size:clamp(26px,3.2vw,36px);margin:0 0 12px}h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:66ch}sub,sup{line-height:0}a{color:var(--link)}
+.band{padding-block:clamp(28px,4vw,58px);padding-inline:max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+.blue{background:var(--stage);color:#fff}.blue p{margin-bottom:0}
+#stage{display:block;width:100%;height:clamp(132px,38vw,430px);margin:14px 0 6px;touch-action:pan-y;user-select:none}
+#stage text{font:600 14px Barlow,sans-serif;fill:#fff;paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round}
+#grip{cursor:ew-resize;touch-action:none}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.bar{margin:0 0 18px}.bar>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.num{font-size:34px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rail{position:relative;height:20px;background:var(--deep);margin-top:4px}.rail i{display:block;height:100%;background:var(--track);border-radius:0 4px 4px 0}
+.rail b{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff;left:40%}
+.key{font-size:14px;margin:0;padding-left:calc(40% - 3.2em);white-space:nowrap}
+#say{min-height:3.1em;font-size:17px}
+.ctl label{display:grid;grid-template-columns:1fr auto;font-weight:600;font-size:16px}.ctl output{font-variant-numeric:tabular-nums;font-weight:500}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:36px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--deep);border-radius:3px}input[type=range]::-moz-range-track{height:6px;background:var(--deep);border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:0}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 22px}button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:4px;background:var(--deep);color:#fff;cursor:pointer}button:hover{background:#0e2874}button[aria-pressed=true]{background:#fff;color:#15369b}
+:focus-visible{outline:3px solid #ffd0b3;outline-offset:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+.plot{position:relative}.plot svg{display:block;width:100%;height:230px}.plot text{font:13px Barlow,sans-serif;fill:var(--soft)}.plot p{font-size:15px;color:var(--soft);margin:4px 0 0}.plot h3 span{font-weight:500;color:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:4px;white-space:nowrap;display:none}
+.form{background:var(--tint)}.eq{overflow-x:auto;padding:6px 0 12px}math{font-family:"Cambria Math","STIX Two Math",math}.eq math{font-size:clamp(22px,3.6vw,34px)}
+.cmp{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:10px 18px;align-items:center;margin:20px 0 10px}.cmp div:nth-child(even){display:flex;align-items:center;gap:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.cmp i{display:block;height:20px;border-radius:0 4px 4px 0;background:var(--mark);flex:none}.cmp small{font-size:14px;color:var(--soft);display:block;font-weight:400}
+ul{padding-left:20px;margin:0;max-width:66ch}li{margin-bottom:8px}
+@media(max-width:760px){.panel,.two{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr);gap:4px}.cmp div:nth-child(even){margin-bottom:10px}.num{font-size:28px}}
+</style></head><body>
+<header class="band blue"><div class="in">
+<h1>Stretching a loop barely changes its friction loss</h1>
+<p>A block slides once around the inside of each loop, entering at the bottom at the same speed. Drag the orange loop wider: the track gets longer, but the energy lost to friction hardly moves.</p>
+<svg id="stage" role="img" aria-label="An orange loop and a dashed comparison circle, each with a block sliding round it. The Steiner point is marked."></svg>
+<div class="panel">
+<section aria-label="Comparison with the circle">
+<div class="bar"><div>Track length <span class="num" id="vL"></span></div><div class="rail"><i id="bL"></i><b></b></div></div>
+<div class="bar" style="margin-bottom:8px"><div>Energy lost to friction <span class="num" id="vE"></span></div><div class="rail"><i id="bE"></i><b></b></div></div>
+<p class="key">same as circle</p>
+<p id="say" role="status" style="margin-top:14px"></p>
+<h3 style="margin-top:16px">Try a shape</h3><div class="btns" id="pre" style="margin:8px 0 0"></div>
+</section>
+<section class="ctl" aria-label="Controls">
+<label for="w">Width <output id="ow"></output><input type="range" id="w" min="0.4" max="3" step="0.01"></label>
+<label for="e">Egg shape <output id="oe"></output><input type="range" id="e" min="-2" max="2" step="0.05"></label>
+<label for="l">Lean <output id="ol"></output><input type="range" id="l" min="-2" max="2" step="0.05"></label>
+<label for="m">Friction coefficient <output id="om"></output><input type="range" id="m" min="0.005" max="0.15" step="0.005"></label>
+<label for="v">Entry speed <output id="ov"></output><input type="range" id="v" min="1.1" max="3" step="0.05"></label>
+<div class="btns" style="margin-bottom:0"><button id="play" type="button">Pause</button><button id="reset" type="button">Reset</button></div>
+</section></div></div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>Why the extra track is nearly free</h2>
+<p>Friction is proportional to how hard the block presses on the track. That push has two jobs: holding up the block’s weight, and turning the block round the loop. The charts follow the two loops above through one full turn. They show the push, multiplied by the track covered per radian of turning, in units of the block’s weight times half the loop’s height.</p>
+<div class="two" style="margin-top:22px">
+<div class="plot"><h3>Weight’s share <span>adds up to zero</span></h3><svg id="c1" role="img" aria-label="Weight's share of the push against angle turned, for your loop and the circle"></svg><div class="tip"></div><p>Weight presses the block onto the track at the bottom and pulls it off at the top. Around a closed loop these cancel exactly, however long the track is.</p></div>
+<div class="plot"><h3>Turning’s share <span>nearly the same total</span></h3><svg id="c2" role="img" aria-label="Turning's share of the push against angle turned, for your loop and the circle"></svg><div class="tip"></div><p>Every closed loop turns the block through 360°. A long track turns it gently, a short one sharply, and the totals come out almost equal.</p></div>
+</div></div></section>
+
+<section class="band form"><div class="in">
+<h2>One point sets the loss</h2>
+<p>Average the track’s position over the angle turned, instead of over its length, and you get the loop’s <b>Steiner point</b>, the white dot on the stage. Its height is nearly all that matters:</p>
+<div class="eq"><math display="inline"><mrow><mtext>Loss</mtext><mo>≈</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>4</mn><mi>π</mi><mi>μ</mi></mrow></msup><mo>)</mo></mrow><mspace width=".2em"/><msub><mi>K</mi><mi>S</mi></msub></mrow></math></div>
+<p><i>μ</i> is the friction coefficient. <i>K<sub>S</sub></i> is the kinetic energy the block would have at the Steiner point’s height if there were no friction. Widening an oval leaves that height alone. An egg shape moves it, so the comparison circle is always drawn with its center at the same height.</p>
+<h3 style="margin-top:24px">Loss for your loop, as a share of the entry energy</h3>
+<div class="cmp" id="cmp"></div>
+<p>The last line is the simpler version for very small friction, with <i>v<sub>S</sub></i> the speed that goes with <i>K<sub>S</sub></i>. It overshoots quickly as friction grows.</p>
+<h3 style="margin-top:24px">The exact version</h3>
+<p>For any amount of friction, replace <i>K<sub>S</sub></i> with <i>K</i><sub>0</sub> − <i>mg</i>(<i>Y</i> + <i>μX</i>). Here <i>K</i><sub>0</sub> is the entry energy, and (<i>X</i>, <i>Y</i>) is the track’s average position relative to the start, weighted by <i>e</i><sup>2<i>μθ</i></sup>, where <i>θ</i> is the angle turned so far. The shape still enters through a single point.</p>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>When it applies</h2><ul>
+<li>The loop is closed and bulges outward everywhere, in a vertical plane.</li>
+<li>The block slides, and the only resistance is friction, a fixed fraction of the push.</li>
+<li>The block stays on the track and doesn’t stop. Wide loops are flat on top, so they need a faster entry.</li>
+<li>If the track ends further along than it began, as on a roller coaster, weight’s share no longer cancels and adds <i>μmg</i> times that distance.</li></ul></div>
+<div><h2>What was already known</h2>
+<p><a href="https://doi.org/10.1119/1.1482061">Wick and Ramsdell (2002)</a> split friction on a curved track into these two shares. <a href="https://arxiv.org/abs/1512.00515">González-Cataldo and co-authors (2017)</a> solved the motion on any curve. <a href="https://doi.org/10.1119/1.3602091">Kłobus (2011)</a> compared circular and elliptical loops, and <a href="https://arxiv.org/abs/2003.02178">Kufel and Sokal (2022)</a> studied the circle in detail.</p>
+<p>This note applies these ideas to a closed loop and expresses the energy loss through a single point, the Steiner point.</p></div>
+</div><p class="in" style="max-width:1180px;margin-top:32px;color:var(--soft)">By Shalom Keshet, December 2026. The proof, accuracy tables and references are in the companion note, <a href="loop-friction.pdf">Stretching a loop barely changes its friction loss</a> (PDF).</p></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),TAU=2*Math.PI,N=1440,H=TAU/N,f2=x=>x.toFixed(2);
+const PRE={Circle:[1,0,0],Tall:[.5,0,0],Wide:[2.4,0,0],Egg:[1.1,1.5,0],"Upside-down egg":[1.1,-1.5,0],Leaning:[1.2,0,1.6]};
+const IDS=["w","e","l","m","v"],DEF=[2.4,0,0,.05,2.2];
+// Units: m = g = 1, loop height = 2. Shapes are sums of convex loops, so they stay closed and convex.
+function shape(A,e,l){
+  const raw=p=>A*A/Math.pow((A*Math.sin(p))**2+Math.cos(p)**2,1.5)+Math.abs(e)*(1+Math.sign(e)*Math.cos(3*p))+Math.abs(l)*(1+Math.sign(l)*Math.sin(2*p));
+  let h=0;for(let i=0;i<N;i++){const p=(i+.5)*Math.PI/N;h+=raw(p)*Math.sin(p)*Math.PI/N}
+  return p=>2/h*raw(p)}
+function solve(r,mu,K0){
+  const X=[0],Y=[0],K=[K0],S=[0],R=[r(0)],T=[0];let fall=-1,stop=-1;
+  const g=(p,q,k)=>-q*Math.sin(p)-mu*(2*k+q*Math.cos(p));
+  for(let i=0;i<N;i++){const p=i*H,a=R[i],b=r(p+H/2),c=r(p+H),k=K[i];
+    const k1=g(p,a,k),k2=g(p+H/2,b,k+H/2*k1),k3=g(p+H/2,b,k+H/2*k2),k4=g(p+H,c,k+H*k3);
+    X.push(X[i]+H/6*(a*Math.cos(p)+4*b*Math.cos(p+H/2)+c*Math.cos(p+H)));
+    Y.push(Y[i]+H/6*(a*Math.sin(p)+4*b*Math.sin(p+H/2)+c*Math.sin(p+H)));
+    S.push(S[i]+H/6*(a+4*b+c));R.push(c);K.push(k+H/6*(k1+2*k2+2*k3+k4));
+    T.push(T[i]+(S[i+1]-S[i])/Math.sqrt(Math.max(.02,K[i]+K[i+1])));
+    if(stop<0&&K[i+1]<=0)stop=i+1;if(fall<0&&2*K[i+1]/c+Math.cos(p+H)<0)fall=i+1}
+  let yS=0,xS=0;for(let i=0;i<N;i++){yS+=Y[i]/N;xS+=X[i]/N}
+  const bad=[fall,stop].filter(i=>i>=0),end=bad.length?Math.min(...bad):N;
+  return{X,Y,K,S,R,T,xS,yS,end,why:end===N?"":end===stop?"stops":"falls",loss:K0-K[N],len:S[N]}}
+let A,C,P,geo,play=!matchMedia("(prefers-reduced-motion: reduce)").matches,clock=0,last=0;
+const val=id=>+$(id).value;
+function setAll(a){IDS.forEach((id,i)=>{if(a[i]!==undefined)$(id).value=a[i]})}
+function update(){
+  const[w,e,l,m,v]=IDS.map(val),K0=2.5*v*v;P={w,e,l,m,v,K0};
+  A=solve(shape(w,e,l),m,K0);const y=A.yS;C=solve(()=>y,m,K0);
+  $("ow").textContent=f2(Math.max(...A.X)-Math.min(...A.X))+" across, 2 high";
+  $("oe").textContent=Math.abs(e)<.01?"none":e>0?"pointed top":"pointed bottom";
+  $("ol").textContent=Math.abs(l)<.01?"none":l>0?"one way":"other way";
+  $("om").textContent=m.toFixed(3);$("ov").textContent=f2(v)+"× the least a circle needs";
+  const ok=!A.why&&!C.why,rl=A.len/C.len,re=A.loss/C.loss,pc=(x,d)=>{const q=Math.abs((x-1)*100);return q<.5*10**-d?"same":(x>1?"+":"−")+q.toFixed(d)+"%"};
+  $("vL").textContent=pc(rl,0);$("bL").style.width=Math.min(100,40*rl)+"%";
+  $("vE").textContent=ok?pc(re,2):"no full lap";$("bE").style.width=ok?40*re+"%":"0";
+  const pct=x=>(100*x/K0).toFixed(1)+"%";
+  $("say").textContent=ok?`Your loop loses ${pct(A.loss)} of the block’s entry energy. The circle loses ${pct(C.loss)}.`:
+    A.why==="falls"?"The block is too slow to stay on your loop. It leaves the track at the cross. Raise the entry speed or narrow the loop.":
+    A.why?"Friction stops the block before it gets round. Raise the entry speed or lower the friction.":"The block gets round your loop but not the circle. Raise the entry speed.";
+  for(const b of $("pre").children)b.setAttribute("aria-pressed",PRE[b.textContent].every((x,i)=>Math.abs(x-[w,e,l][i])<.005));
+  const E=1-Math.exp(-4*Math.PI*m),KS=K0-y,rows=[["Simulated","solved step by step",A.loss],["Steiner point formula","the one above",E*KS],["Simpler version","2πμ mv²  at the Steiner point",4*Math.PI*m*KS]];
+  const mx=Math.max(...rows.map(r=>r[2]),K0);
+  $("cmp").innerHTML=ok?rows.map(r=>`<div>${r[0]}<small>${r[1].replace("mv²","m<i style='all:unset;font-style:italic'>v<sub>S</sub></i>²")}</small></div><div><i style="width:calc((100% - 5em)*${r[2]/mx})"></i>${pct(r[2])}</div>`).join(""):"<div>The block doesn’t complete a lap with these settings, so there is no loss to compare.</div>";
+  stage();charts()}
+const path=(S,x,y)=>{let d="";for(let i=0;i<=N;i+=6)d+=(i?"L":"M")+x(S.X[i]).toFixed(1)+" "+y(S.Y[i]).toFixed(1);return d+"Z"};
+function stage(){
+  const s=$("stage"),W=s.clientWidth,Ht=s.clientHeight,tw=Math.max(7,Math.min(14,W/75)),lo=Math.min(...A.X),hi=Math.max(...A.X),u=Math.min((W-tw*2-12)/6.1,(Ht-tw*2-14)/2.06);
+  const cx=W/2-(Math.abs(lo+hi)>.02&&hi-lo>4.5?(lo+hi)/2*u:0),x=v=>cx+v*u,y=v=>Ht-tw-6-v*u;geo={x,y,u,tw};
+  s.setAttribute("viewBox",`0 0 ${W} ${Ht}`);
+  const iR=A.X.indexOf(hi),gx=x(hi),gy=y(A.Y[iR]),b=tw*1.5,narrow=hi<A.yS*1.25,q=C.yS,bad=A.why?`<g transform="translate(${x(A.X[A.end])} ${y(A.Y[A.end])})" stroke="#fff" stroke-width="4"><path d="M-9-9L9 9M9-9L-9 9"/></g>`:"";
+  s.innerHTML=`<path d="M0 ${y(0)+tw/2+1}H${W}" stroke="#fff" stroke-opacity=".35"/>
+  <path d="M0 ${y(A.yS)}H${W}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 6"/>
+  <path d="${path(C,x,y)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <path d="${path(A,x,y)}" fill="none" stroke="#b63f00" stroke-width="${tw}" stroke-linejoin="round"/><path d="${path(A,x,y)}" fill="none" stroke="#ff7426" stroke-width="${tw*.62}" stroke-linejoin="round"/>
+  <rect id="k2" x="${-b/2}" y="${-b/2}" width="${b}" height="${b}" rx="2" fill="#1d46c4" stroke="#fff" stroke-width="2.5"/><rect id="k1" x="${-b/2}" y="${-b/2}" width="${b}" height="${b}" rx="2" fill="#fff"/>${bad}
+  <circle cx="${x(A.xS)}" cy="${y(A.yS)}" r="5.5" fill="#fff"/>${(hi-A.xS)*u<90&&hi<2?`<text x="${x(lo)-tw-6}" y="${y(A.yS)-7}" text-anchor="end">Steiner point</text>`:`<text x="${x(A.xS)+10}" y="${y(A.yS)+18}">Steiner</text><text x="${x(A.xS)+10}" y="${y(A.yS)+33}">point</text>`}
+  <text ${narrow?`x="${x(q*.8)+8}" y="${y(q*1.72)}"`:`x="${x(0)}" y="${y(2*q)+tw+(W<600?14:22)}" text-anchor="middle"`}>circle</text>
+  <g id="grip"><circle cx="${gx}" cy="${gy}" r="24" fill="transparent"/><circle cx="${gx}" cy="${gy}" r="13" fill="#fff"/><path d="M${gx-3} ${gy-4}l-4 4 4 4M${gx+3} ${gy-4}l4 4-4 4" fill="none" stroke="#b63f00" stroke-width="2"/></g>`;
+  place()}
+function place(){
+  if(!geo)return;const end=Math.max(A.T[A.end],C.T[C.end]);if(clock>end+.9)clock=0;
+  [[A,"k1",geo.tw*1.25],[C,"k2",geo.tw*.75+2]].forEach(([S,id,o])=>{let a=0,b=S.end;while(b-a>1){const c=a+b>>1;S.T[c]<=clock?a=c:b=c}
+    const t=clock>=S.T[S.end]?1:Math.max(0,(clock-S.T[a])/(S.T[b]-S.T[a]||1)),i=a+t*(b-a),p=i*H,j=Math.min(N-1,Math.floor(i)),z=i-j,X=S.X[j]+z*(S.X[j+1]-S.X[j]),Y=S.Y[j]+z*(S.Y[j+1]-S.Y[j]);
+    $(id).setAttribute("transform",`translate(${geo.x(X)-Math.sin(p)*o} ${geo.y(Y)-Math.cos(p)*o}) rotate(${-p*180/Math.PI})`)})}
+function frame(t){const d=Math.min(.05,(t-last)/1000);last=t;if(play){clock+=d*.9;place()}requestAnimationFrame(frame)}
+const F=[S=>S.R.map((r,i)=>r*Math.cos(i*H)),S=>S.K.map(k=>2*k)];
+function charts(){
+  const sets=F.map(f=>[f(A),f(C)]),all=sets.flat(2),top=Math.max(...all)*1.06,bot=Math.min(0,...all)*1.1;
+  const step=[1,2,5,10,20].find(q=>(top-bot)/q<=5)||50;
+  ["c1","c2"].forEach((id,n)=>{const s=$(id),W=s.clientWidth,h=230,L=30,B=24,x=i=>L+(W-L-8)*i/N,y=v=>6+(h-B-12)*(top-v)/(top-bot),[a,c]=sets[n];
+    s.setAttribute("viewBox",`0 0 ${W} ${h}`);const ln=v=>v.map((q,i)=>i%4?"":(i?"L":"M")+x(i).toFixed(1)+" "+y(q).toFixed(1)).join("");
+    let g="";for(let v=Math.ceil(bot/step)*step;v<=top;v+=step)g+=`<path d="M${L} ${y(v)}H${W-8}" stroke="${v?"var(--line)":"var(--soft)"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v<0?"−"+-v:v}</text>`;
+    for(let d=0;d<=360;d+=90)g+=`<text x="${x(N*d/360)}" y="${h-4}" text-anchor="${d?d<360?"middle":"end":"start"}">${d}°</text>`;
+    const il=n?Math.round(N*.3):Math.round(N*.5);
+    s.innerHTML=g+`<path d="${ln(a)}L${x(N)} ${y(0)}L${x(0)} ${y(0)}Z" fill="var(--mark)" fill-opacity=".15"/><path d="${ln(c)}" fill="none" stroke="var(--ref)" stroke-width="2"/><path d="${ln(a)}" fill="none" stroke="var(--mark)" stroke-width="2"/><g class="cur"></g>`+
+      (n?"":`<g><path d="M${W-176} 14h16" stroke="var(--mark)" stroke-width="3"/><text x="${W-155}" y="18">your loop</text><path d="M${W-84} 14h16" stroke="var(--ref)" stroke-width="3"/><text x="${W-63}" y="18">circle</text></g>`);
+    s.onpointermove=ev=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(N,Math.round((ev.clientX-r.left-L)/(W-L-8)*N))),tp=s.nextElementSibling,q=v=>v.toFixed(1).replace("-","−");
+      s.querySelector(".cur").innerHTML=`<path d="M${x(i)} 6V${h-B-6}" stroke="var(--soft)"/><circle cx="${x(i)}" cy="${y(c[i])}" r="4" fill="var(--ref)"/><circle cx="${x(i)}" cy="${y(a[i])}" r="4" fill="var(--mark)"/>`;
+      tp.style.display="block";tp.textContent=`${Math.round(i/N*360)}° turned: your loop ${q(a[i])}, circle ${q(c[i])}`;tp.style.left=Math.max(0,Math.min(W-tp.offsetWidth,x(i)-tp.offsetWidth/2))+"px";tp.style.top="30px"};
+    s.onpointerleave=()=>{s.querySelector(".cur").innerHTML="";s.nextElementSibling.style.display="none"}})}
+$("pre").innerHTML=Object.keys(PRE).map(k=>`<button type="button">${k}</button>`).join("");
+$("pre").onclick=ev=>{const p=PRE[ev.target.textContent];if(p){setAll(p);clock=0;update()}};
+IDS.forEach(id=>$(id).addEventListener("input",update));
+const lab=()=>{$("play").textContent=play?"Pause":"Play"};
+$("play").onclick=()=>{play=!play;lab()};$("reset").onclick=()=>{setAll(DEF);clock=0;update()};
+let drag=false;
+$("stage").addEventListener("pointerdown",ev=>{if(ev.target.closest("#grip")){drag=true;$("stage").setPointerCapture(ev.pointerId);ev.preventDefault()}});
+$("stage").addEventListener("pointermove",ev=>{if(!drag)return;const hi=Math.max(...A.X),want=(ev.clientX-$("stage").getBoundingClientRect().left-geo.x(0))/geo.u;$("w").value=Math.max(.4,Math.min(3,val("w")*Math.max(.2,want)/hi));update()});
+for(const k of["pointerup","pointercancel"])$("stage").addEventListener(k,()=>{drag=false});
+setAll(DEF);lab();update();const ro=new ResizeObserver(()=>{stage();charts()});ro.observe($("stage"));ro.observe($("c1"));requestAnimationFrame(frame);
+window.loopCheck=(w,e,l,m,K0)=>{const a=solve(shape(w,e,l),m,K0);return[a.len,a.yS,a.loss,a.why]};
+}
+</script></body></html>
