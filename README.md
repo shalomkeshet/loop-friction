@@ -18,7 +18,7 @@ Here $\mu$ is the friction coefficient, and $K_S$ is the kinetic energy the bloc
 
 ![Five loops, each compared with a circle centered at the height of its Steiner point. The energy losses match to within 0.06%.](loop-shapes.png)
 
-Each loop (orange) is compared with a circle centered at the height of its Steiner point (dashed). Blue dots mark the Steiner points, and red squares mark the lowest points, where the block enters. The numbers are the energies lost, in units of $mgB$ ($B$ is half the loop's height), for $\mu = 0.05$ and an entry energy of $12\,mgB$.
+Each loop (orange) is compared with a circle centered at the height of its Steiner point (dashed). Blue dots mark the Steiner points, and red squares mark the lowest points, where the block enters. The numbers are the energies lost, in units of $mgB$ ($B$ is half the loop's height), for $\mu = 0.05$ and an entry energy of 12 $mgB$.
 
 The note has the proof, an exact formula, accuracy tests, and references.
 
